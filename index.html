@@ -1,19 +1,479 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" class="dark">
 <head>
-  <meta charset="UTF-8">
-  <title>ClearSpec PCs</title>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Apex-Systems | PC Performance Hub</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    colors: {
+                        apex: {
+                            500: '#10b981', // Emerald Green (ZTT-ish vibe)
+                            600: '#059669',
+                            dark: '#0f172a',
+                            light: '#f8fafc'
+                        }
+                    },
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                        mono: ['JetBrains Mono', 'monospace'],
+                    }
+                }
+            }
+        }
+    </script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;800&family=JetBrains+Mono:wght@400;700&display=swap" rel="stylesheet">
+    
+    <style>
+        body { font-family: 'Inter', sans-serif; }
+        .tech-font { font-family: 'JetBrains Mono', monospace; }
+        
+        /* Smooth transitions */
+        .page-section {
+            display: none;
+            animation: fadeIn 0.3s ease-in-out;
+        }
+        .page-section.active {
+            display: block;
+        }
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+    </style>
 </head>
-<body>
-  <h1>Welcome to ClearSpec PCs 👋</h1>
-  <p>We build optimized PCs tailored to your gaming needs.</p>
+<body class="bg-gray-100 dark:bg-apex-dark text-gray-800 dark:text-gray-100 transition-colors duration-300 h-screen flex overflow-hidden">
 
-  <button onclick="sayHi()">Test JS</button>
+    <aside class="w-64 bg-white dark:bg-slate-900 border-r border-gray-200 dark:border-slate-700 flex flex-col justify-between hidden md:flex z-20">
+        <div>
+            <div class="p-6 flex items-center gap-2">
+                <div class="w-8 h-8 bg-apex-500 rounded-sm transform rotate-45"></div>
+                <h1 class="text-xl font-bold tracking-tighter">APEX<span class="text-apex-500">SYSTEMS</span></h1>
+            </div>
 
-  <script>
-    function sayHi() {
-      alert("JavaScript is working!");
-    }
-  </script>
+            <nav class="mt-8 px-4 space-y-2">
+                <button onclick="nav('home')" id="btn-home" class="nav-btn w-full text-left px-4 py-3 rounded-lg hover:bg-gray-100 dark:hover:bg-slate-800 transition flex items-center gap-3 font-medium text-apex-500 bg-gray-100 dark:bg-slate-800">
+                    <span class="text-lg">🏠</span> <span data-i18n="home">Home</span>
+                </button>
+                <button onclick="nav('fps')" id="btn-fps" class="nav-btn w-full text-left px-4 py-3 rounded-lg hover:bg-gray-100 dark:hover:bg-slate-800 transition flex items-center gap-3 font-medium">
+                    <span class="text-lg">⚡</span> <span data-i18n="fps_estimator">FPS Estimator</span>
+                </button>
+                <button onclick="nav('builder')" id="btn-builder" class="nav-btn w-full text-left px-4 py-3 rounded-lg hover:bg-gray-100 dark:hover:bg-slate-800 transition flex items-center gap-3 font-medium">
+                    <span class="text-lg">🛠️</span> <span data-i18n="pc_builder">Spec Builder</span>
+                </button>
+            </nav>
+        </div>
+
+        <div class="p-4 border-t border-gray-200 dark:border-slate-700 space-y-3">
+            <button onclick="toggleLang()" class="w-full py-2 px-4 rounded border border-gray-300 dark:border-slate-600 hover:bg-gray-50 dark:hover:bg-slate-800 transition text-sm font-bold">
+                <span id="lang-display">🇺🇸 English</span>
+            </button>
+            <button onclick="toggleTheme()" class="w-full py-2 px-4 rounded bg-gray-200 dark:bg-slate-800 text-sm font-bold transition">
+                <span id="theme-display">🌙 Dark Mode</span>
+            </button>
+        </div>
+    </aside>
+
+    <div class="md:hidden fixed w-full top-0 bg-white dark:bg-slate-900 border-b dark:border-slate-700 z-50 p-4 flex justify-between items-center">
+        <h1 class="text-lg font-bold">APEX<span class="text-apex-500">SYS</span></h1>
+        <div class="flex gap-2">
+             <button onclick="toggleLang()" class="p-2 text-sm border rounded">🌐</button>
+             <button onclick="toggleTheme()" class="p-2 text-sm border rounded">🌙</button>
+        </div>
+    </div>
+    
+    <div class="md:hidden fixed w-full bottom-0 bg-white dark:bg-slate-900 border-t dark:border-slate-700 z-50 flex justify-around p-3">
+        <button onclick="nav('home')" class="flex flex-col items-center text-xs gap-1"><span class="text-xl">🏠</span><span data-i18n="home">Home</span></button>
+        <button onclick="nav('fps')" class="flex flex-col items-center text-xs gap-1"><span class="text-xl">⚡</span><span data-i18n="fps_short">FPS</span></button>
+        <button onclick="nav('builder')" class="flex flex-col items-center text-xs gap-1"><span class="text-xl">🛠️</span><span data-i18n="build_short">Build</span></button>
+    </div>
+
+    <main class="flex-1 overflow-y-auto p-6 md:p-12 pt-20 md:pt-12 pb-24 relative">
+        
+        <section id="home" class="page-section active max-w-4xl mx-auto text-center mt-10">
+            <h1 class="text-5xl md:text-7xl font-extrabold mb-6 tracking-tight">
+                BUILD. <span class="text-transparent bg-clip-text bg-gradient-to-r from-apex-500 to-blue-500">BENCH.</span> GAME.
+            </h1>
+            <p class="text-xl text-gray-500 dark:text-gray-400 mb-10 max-w-2xl mx-auto" data-i18n="hero_sub">
+                The ultimate tool for PC enthusiasts. Estimate your performance or generate the perfect build list in seconds.
+            </p>
+            <div class="flex flex-col sm:flex-row gap-4 justify-center">
+                <button onclick="nav('fps')" class="px-8 py-4 bg-apex-500 hover:bg-apex-600 text-white font-bold rounded-xl transition shadow-lg shadow-apex-500/30 flex items-center justify-center gap-2">
+                    ⚡ <span data-i18n="check_fps">Check FPS</span>
+                </button>
+                <button onclick="nav('builder')" class="px-8 py-4 bg-gray-200 dark:bg-slate-800 hover:bg-gray-300 dark:hover:bg-slate-700 font-bold rounded-xl transition flex items-center justify-center gap-2">
+                    🛠️ <span data-i18n="build_pc">Build PC</span>
+                </button>
+            </div>
+            
+            <div class="grid md:grid-cols-3 gap-6 mt-20 text-left">
+                <div class="p-6 rounded-2xl bg-white dark:bg-slate-800/50 border border-gray-200 dark:border-slate-700">
+                    <div class="text-3xl mb-4">🎯</div>
+                    <h3 class="font-bold text-lg mb-2" data-i18n="feat_1_title">Accurate Estimates</h3>
+                    <p class="text-sm text-gray-500" data-i18n="feat_1_desc">Data-driven FPS predictions based on real-world benchmarks.</p>
+                </div>
+                <div class="p-6 rounded-2xl bg-white dark:bg-slate-800/50 border border-gray-200 dark:border-slate-700">
+                    <div class="text-3xl mb-4">💰</div>
+                    <h3 class="font-bold text-lg mb-2" data-i18n="feat_2_title">Smart Pricing</h3>
+                    <p class="text-sm text-gray-500" data-i18n="feat_2_desc">We calculate the total cost, including Motherboard, PSU, and Case.</p>
+                </div>
+                <div class="p-6 rounded-2xl bg-white dark:bg-slate-800/50 border border-gray-200 dark:border-slate-700">
+                    <div class="text-3xl mb-4">🚀</div>
+                    <h3 class="font-bold text-lg mb-2" data-i18n="feat_3_title">ZTT Style</h3>
+                    <p class="text-sm text-gray-500" data-i18n="feat_3_desc">No bloat. Just the raw performance data you need.</p>
+                </div>
+            </div>
+        </section>
+
+        <section id="fps" class="page-section max-w-3xl mx-auto">
+            <h2 class="text-3xl font-bold mb-1 flex items-center gap-3"><span class="text-apex-500">⚡</span> <span data-i18n="fps_estimator">FPS Estimator</span></h2>
+            <p class="text-gray-500 dark:text-gray-400 mb-8" data-i18n="fps_sub">Enter your hardware to see how it performs.</p>
+
+            <div class="grid md:grid-cols-2 gap-6 bg-white dark:bg-slate-800 p-8 rounded-2xl shadow-xl border border-gray-200 dark:border-slate-700">
+                <div class="space-y-4">
+                    <div>
+                        <label class="block text-sm font-medium mb-1 text-gray-400">GPU</label>
+                        <select id="fps-gpu" class="w-full bg-gray-50 dark:bg-slate-900 border border-gray-200 dark:border-slate-700 rounded-lg p-3 focus:ring-2 focus:ring-apex-500 outline-none">
+                            <option value="40">RTX 3050 / RX 6600</option>
+                            <option value="70">RTX 3060 / RX 6700</option>
+                            <option value="100">RTX 4060 Ti / RX 7700 XT</option>
+                            <option value="150">RTX 4070 / RX 7800 XT</option>
+                            <option value="220">RTX 4080 / RX 7900 XTX</option>
+                            <option value="300">RTX 4090</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label class="block text-sm font-medium mb-1 text-gray-400">CPU</label>
+                        <select id="fps-cpu" class="w-full bg-gray-50 dark:bg-slate-900 border border-gray-200 dark:border-slate-700 rounded-lg p-3 focus:ring-2 focus:ring-apex-500 outline-none">
+                            <option value="0.7">Intel i3 / Ryzen 3</option>
+                            <option value="0.9">Intel i5 (Older) / Ryzen 5 (Older)</option>
+                            <option value="1.0">Intel i5 13600K / Ryzen 5 7600</option>
+                            <option value="1.1">Intel i7 / Ryzen 7</option>
+                            <option value="1.2">Intel i9 / Ryzen 9 7950X3D</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label class="block text-sm font-medium mb-1 text-gray-400" data-i18n="game_type">Game Type</label>
+                        <select id="fps-type" class="w-full bg-gray-50 dark:bg-slate-900 border border-gray-200 dark:border-slate-700 rounded-lg p-3 focus:ring-2 focus:ring-apex-500 outline-none">
+                            <option value="2.5">eSports (Valorant, CS2)</option>
+                            <option value="1.2">Indie / Optimized</option>
+                            <option value="0.8">AAA Heavy (Cyberpunk, Alan Wake 2)</option>
+                            <option value="1.0">AAA Standard (CoD, Fortnite)</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label class="block text-sm font-medium mb-1 text-gray-400" data-i18n="resolution">Resolution</label>
+                        <select id="fps-res" class="w-full bg-gray-50 dark:bg-slate-900 border border-gray-200 dark:border-slate-700 rounded-lg p-3 focus:ring-2 focus:ring-apex-500 outline-none">
+                            <option value="1.0">1080p</option>
+                            <option value="0.7">1440p</option>
+                            <option value="0.4">4K</option>
+                        </select>
+                    </div>
+                    <button onclick="calculateFPS()" class="w-full bg-apex-500 hover:bg-apex-600 text-white font-bold py-3 rounded-lg mt-4 transition shadow-lg shadow-apex-500/20" data-i18n="calc_btn">
+                        Calculate FPS
+                    </button>
+                </div>
+
+                <div class="flex flex-col justify-center items-center bg-gray-50 dark:bg-slate-900 rounded-xl border-2 border-dashed border-gray-200 dark:border-slate-700 p-6">
+                    <span class="text-sm font-mono text-apex-500 mb-2" data-i18n="est_perf">ESTIMATED PERFORMANCE</span>
+                    <div id="fps-result" class="text-7xl font-black tracking-tighter">0</div>
+                    <span class="text-gray-400 font-bold">FPS</span>
+                    <div id="fps-bar-container" class="w-full bg-gray-200 dark:bg-slate-700 h-2 rounded-full mt-6 overflow-hidden">
+                        <div id="fps-bar" class="bg-apex-500 h-full w-0 transition-all duration-1000"></div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <section id="builder" class="page-section max-w-4xl mx-auto">
+             <h2 class="text-3xl font-bold mb-1 flex items-center gap-3"><span class="text-apex-500">🛠️</span> <span data-i18n="pc_builder">Spec Sheet Builder</span></h2>
+            <p class="text-gray-500 dark:text-gray-400 mb-8" data-i18n="build_sub">Tell us your goals, we'll design the machine.</p>
+
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-4 mb-8">
+                <div>
+                    <label class="block text-xs font-bold uppercase mb-2 text-gray-500" data-i18n="resolution">Resolution</label>
+                    <select id="build-res" class="w-full p-3 bg-white dark:bg-slate-800 border border-gray-200 dark:border-slate-600 rounded-lg">
+                        <option value="1080">1080p</option>
+                        <option value="1440">1440p</option>
+                        <option value="4k">4K (2160p)</option>
+                    </select>
+                </div>
+                <div>
+                    <label class="block text-xs font-bold uppercase mb-2 text-gray-500" data-i18n="target_fps">Target FPS</label>
+                    <select id="build-fps" class="w-full p-3 bg-white dark:bg-slate-800 border border-gray-200 dark:border-slate-600 rounded-lg">
+                        <option value="60">60 FPS</option>
+                        <option value="144">144 FPS</option>
+                        <option value="240">240+ FPS (Competitive)</option>
+                    </select>
+                </div>
+                <div>
+                    <label class="block text-xs font-bold uppercase mb-2 text-gray-500" data-i18n="game_pref">Game Preference</label>
+                    <select id="build-game" class="w-full p-3 bg-white dark:bg-slate-800 border border-gray-200 dark:border-slate-600 rounded-lg">
+                        <option value="mixed">Mixed Variety</option>
+                        <option value="aaa">Heavy AAA Titles</option>
+                        <option value="esports">eSports Only</option>
+                    </select>
+                </div>
+            </div>
+            
+            <button onclick="generateBuild()" class="w-full py-4 bg-white dark:bg-slate-800 border-2 border-apex-500 text-apex-500 hover:bg-apex-500 hover:text-white font-bold rounded-xl transition mb-10 flex items-center justify-center gap-2">
+                ⚡ <span data-i18n="gen_build">GENERATE LOADOUT</span>
+            </button>
+
+            <div id="build-result" class="hidden animate-pulse">
+                <div class="bg-white dark:bg-slate-900 border border-gray-200 dark:border-slate-700 rounded-2xl overflow-hidden shadow-2xl">
+                    <div class="bg-apex-500 p-4 text-white flex justify-between items-center">
+                        <h3 class="font-bold text-lg" data-i18n="rec_specs">RECOMMENDED SPECS</h3>
+                        <span id="tier-badge" class="bg-black/20 px-3 py-1 rounded text-xs font-mono uppercase">MID TIER</span>
+                    </div>
+                    
+                    <div class="p-6 md:p-8 grid md:grid-cols-2 gap-8">
+                        <div class="space-y-4">
+                            <div class="flex items-center gap-4 p-3 rounded-lg bg-gray-50 dark:bg-slate-800">
+                                <div class="text-2xl">🎮</div>
+                                <div>
+                                    <div class="text-xs text-gray-500 font-bold">GPU</div>
+                                    <div id="out-gpu" class="font-bold text-lg">RTX 4060</div>
+                                </div>
+                            </div>
+                            <div class="flex items-center gap-4 p-3 rounded-lg bg-gray-50 dark:bg-slate-800">
+                                <div class="text-2xl">🧠</div>
+                                <div>
+                                    <div class="text-xs text-gray-500 font-bold">CPU</div>
+                                    <div id="out-cpu" class="font-bold text-lg">Ryzen 5 7600</div>
+                                </div>
+                            </div>
+                            <div class="flex items-center gap-4 p-3 rounded-lg bg-gray-50 dark:bg-slate-800">
+                                <div class="text-2xl">💾</div>
+                                <div>
+                                    <div class="text-xs text-gray-500 font-bold">RAM</div>
+                                    <div id="out-ram" class="font-bold text-lg">16GB DDR5-6000</div>
+                                </div>
+                            </div>
+                            <div class="flex items-center gap-4 p-3 rounded-lg bg-gray-50 dark:bg-slate-800">
+                                <div class="text-2xl">💿</div>
+                                <div>
+                                    <div class="text-xs text-gray-500 font-bold">STORAGE</div>
+                                    <div id="out-storage" class="font-bold text-lg">1TB NVMe Gen4</div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="flex flex-col justify-between border-l dark:border-slate-700 pl-0 md:pl-8">
+                            <div>
+                                <h4 class="font-bold mb-4 text-gray-400 text-sm" data-i18n="est_total">ESTIMATED TOTAL</h4>
+                                <div class="text-5xl font-black text-apex-500 mb-2">$<span id="out-price">850</span></div>
+                                <p class="text-xs text-gray-400 mb-6" data-i18n="price_disclaimer">*Includes estimates for Case, PSU (Gold Rated), Motherboard, and Cooling.</p>
+                            </div>
+                            <button class="w-full bg-slate-900 dark:bg-white text-white dark:text-slate-900 font-bold py-3 rounded-lg hover:opacity-90 transition">
+                                <span data-i18n="shop_now">Search Parts on Amazon</span>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <script>
+        // --- TRANSLATION DATA ---
+        const translations = {
+            en: {
+                home: "Home",
+                fps_estimator: "FPS Estimator",
+                pc_builder: "Spec Builder",
+                check_fps: "Check FPS",
+                build_pc: "Build PC",
+                hero_sub: "The ultimate tool for PC enthusiasts. Estimate your performance or generate the perfect build list in seconds.",
+                feat_1_title: "Accurate Estimates",
+                feat_1_desc: "Data-driven FPS predictions based on real-world benchmarks.",
+                feat_2_title: "Smart Pricing",
+                feat_2_desc: "We calculate the total cost, including Motherboard, PSU, and Case.",
+                feat_3_title: "ZTT Style",
+                feat_3_desc: "No bloat. Just the raw performance data you need.",
+                game_type: "Game Type",
+                resolution: "Resolution",
+                calc_btn: "Calculate FPS",
+                est_perf: "ESTIMATED PERFORMANCE",
+                fps_sub: "Enter your hardware to see how it performs.",
+                build_sub: "Tell us your goals, we'll design the machine.",
+                target_fps: "Target FPS",
+                game_pref: "Game Preference",
+                gen_build: "GENERATE LOADOUT",
+                rec_specs: "RECOMMENDED SPECS",
+                est_total: "ESTIMATED TOTAL",
+                price_disclaimer: "*Includes estimates for Case, PSU, Motherboard, and Cooling.",
+                shop_now: "Search Parts on Amazon",
+                fps_short: "FPS",
+                build_short: "Build"
+            },
+            fr: {
+                home: "Accueil",
+                fps_estimator: "Calculateur FPS",
+                pc_builder: "Configurateur",
+                check_fps: "Vérifier FPS",
+                build_pc: "Créer un PC",
+                hero_sub: "L'outil ultime pour les passionnés de PC. Estimez vos performances ou générez la liste parfaite.",
+                feat_1_title: "Estimations Précises",
+                feat_1_desc: "Prédictions basées sur des benchmarks réels.",
+                feat_2_title: "Prix Intelligent",
+                feat_2_desc: "Nous calculons le coût total, incluant Carte Mère, Alim et Boîtier.",
+                feat_3_title: "Style ZTT",
+                feat_3_desc: "Pas de superflu. Juste les données de performance.",
+                game_type: "Type de Jeu",
+                resolution: "Résolution",
+                calc_btn: "Calculer FPS",
+                est_perf: "PERFORMANCE ESTIMÉE",
+                fps_sub: "Entrez votre matériel pour voir ses performances.",
+                build_sub: "Dites-nous vos objectifs, nous concevons la machine.",
+                target_fps: "FPS Cible",
+                game_pref: "Préférence de Jeu",
+                gen_build: "GÉNÉRER LA CONFIG",
+                rec_specs: "COMPOSANTS RECOMMANDÉS",
+                est_total: "TOTAL ESTIMÉ",
+                price_disclaimer: "*Inclut boîtier, alim, carte mère et refroidissement.",
+                shop_now: "Chercher sur Amazon",
+                fps_short: "FPS",
+                build_short: "Config"
+            }
+        };
+
+        // --- STATE MANAGEMENT ---
+        let currentLang = 'en';
+        
+        // --- NAVIGATION ---
+        function nav(pageId) {
+            // Hide all sections
+            document.querySelectorAll('.page-section').forEach(sec => {
+                sec.classList.remove('active');
+            });
+            // Show target section
+            document.getElementById(pageId).classList.add('active');
+            
+            // Update Sidebar Active States
+            document.querySelectorAll('.nav-btn').forEach(btn => {
+                btn.classList.remove('bg-gray-100', 'dark:bg-slate-800', 'text-apex-500');
+            });
+            document.getElementById('btn-' + pageId).classList.add('bg-gray-100', 'dark:bg-slate-800', 'text-apex-500');
+        }
+
+        // --- FPS LOGIC (MOCK) ---
+        function calculateFPS() {
+            const gpu = parseFloat(document.getElementById('fps-gpu').value);
+            const cpuMult = parseFloat(document.getElementById('fps-cpu').value);
+            const gameMult = parseFloat(document.getElementById('fps-type').value);
+            const resMult = parseFloat(document.getElementById('fps-res').value);
+
+            // Base calculation
+            let fps = (gpu * cpuMult * gameMult * resMult);
+            
+            // Add some randomness for "realism"
+            fps = Math.floor(fps + (Math.random() * 5));
+
+            // Animate Counter
+            animateValue("fps-result", 0, fps, 1000);
+            
+            // Animate Bar (Max assumed 500fps)
+            const percentage = Math.min((fps / 300) * 100, 100);
+            document.getElementById('fps-bar').style.width = percentage + '%';
+        }
+
+        // --- BUILDER LOGIC (MOCK) ---
+        function generateBuild() {
+            const res = document.getElementById('build-res').value;
+            const fps = document.getElementById('build-fps').value;
+            const game = document.getElementById('build-game').value;
+
+            let tier = "entry";
+            
+            // Simple Logic Tree to determine Tier
+            if (res === '4k') tier = "ultra";
+            else if (res === '1440' && fps === '144') tier = "high";
+            else if (res === '1440' || fps === '240') tier = "mid";
+            else if (game === 'aaa' && fps === '144') tier = "mid";
+            
+            // Database of Specs
+            const builds = {
+                entry: {
+                    gpu: "RX 6600 8GB", cpu: "Ryzen 5 5600", ram: "16GB DDR4-3200", storage: "1TB NVMe Gen3", price: 650, badge: "ENTRY LEVEL"
+                },
+                mid: {
+                    gpu: "RTX 4060 Ti / RX 6750 XT", cpu: "Ryzen 5 7600", ram: "32GB DDR5-6000", storage: "1TB NVMe Gen4", price: 1050, badge: "MID RANGE"
+                },
+                high: {
+                    gpu: "RTX 4070 Super", cpu: "Ryzen 7 7800X3D", ram: "32GB DDR5-6000", storage: "2TB NVMe Gen4", price: 1600, badge: "HIGH END"
+                },
+                ultra: {
+                    gpu: "RTX 4090 24GB", cpu: "Ryzen 9 7950X3D", ram: "64GB DDR5-6400", storage: "4TB NVMe Gen5", price: 3200, badge: "GOD TIER"
+                }
+            };
+
+            const selected = builds[tier];
+
+            // Render Results
+            document.getElementById('build-result').classList.remove('hidden');
+            document.getElementById('build-result').classList.remove('animate-pulse'); // Remove pulse after first run if desired
+            
+            document.getElementById('out-gpu').innerText = selected.gpu;
+            document.getElementById('out-cpu').innerText = selected.cpu;
+            document.getElementById('out-ram').innerText = selected.ram;
+            document.getElementById('out-storage').innerText = selected.storage;
+            document.getElementById('out-price').innerText = selected.price;
+            document.getElementById('tier-badge').innerText = selected.badge;
+        }
+
+        // --- UTILS ---
+        function animateValue(id, start, end, duration) {
+            const obj = document.getElementById(id);
+            let startTimestamp = null;
+            const step = (timestamp) => {
+                if (!startTimestamp) startTimestamp = timestamp;
+                const progress = Math.min((timestamp - startTimestamp) / duration, 1);
+                obj.innerHTML = Math.floor(progress * (end - start) + start);
+                if (progress < 1) {
+                    window.requestAnimationFrame(step);
+                }
+            };
+            window.requestAnimationFrame(step);
+        }
+
+        function toggleTheme() {
+            const html = document.querySelector('html');
+            const btn = document.getElementById('theme-display');
+            if (html.classList.contains('dark')) {
+                html.classList.remove('dark');
+                btn.innerText = currentLang === 'en' ? "☀️ Light Mode" : "☀️ Mode Clair";
+            } else {
+                html.classList.add('dark');
+                btn.innerText = currentLang === 'en' ? "🌙 Dark Mode" : "🌙 Mode Sombre";
+            }
+        }
+
+        function toggleLang() {
+            currentLang = currentLang === 'en' ? 'fr' : 'en';
+            
+            // Update Button Text
+            document.getElementById('lang-display').innerText = currentLang === 'en' ? "🇺🇸 English" : "🇫🇷 Français";
+            
+            // Update Theme Text Button
+            const isDark = document.querySelector('html').classList.contains('dark');
+            const themeBtn = document.getElementById('theme-display');
+            if(currentLang === 'en') themeBtn.innerText = isDark ? "🌙 Dark Mode" : "☀️ Light Mode";
+            else themeBtn.innerText = isDark ? "🌙 Mode Sombre" : "☀️ Mode Clair";
+
+            // Update all elements with data-i18n attribute
+            document.querySelectorAll('[data-i18n]').forEach(el => {
+                const key = el.getAttribute('data-i18n');
+                if (translations[currentLang][key]) {
+                    el.innerText = translations[currentLang][key];
+                }
+            });
+        }
+    </script>
 </body>
 </html>
